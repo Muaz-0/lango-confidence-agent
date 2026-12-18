@@ -1,0 +1,87 @@
+[
+ {
+  "from": "user",
+  "text": "I have a client call on Monday with Sarah, our client's project director. Our project is three weeks late because their API access came late, and I need to negotiate a new deadline of 15 January without losing their trust."
+ },
+ {
+  "from": "lango",
+  "text": "I have what I need for mission `M-5F44759C`. Say **prepare** to build your preparation, or paste an email, previous messages or notes first so the simulation is closer to reality.",
+  "card": true
+ },
+ {
+  "from": "user",
+  "text": {
+   "action": "prepare"
+  }
+ },
+ {
+  "from": "lango",
+  "text": "## Preparation package (M-5F44759C)\n**Objective:** Agree 15 January\n\n**Situation:** Three weeks late due to late API access\n\n**Opening:** “Thanks for making time, Sarah. I want to be upfront about the timeline.”\n\n**Three talking points**\n- Cause\n- New plan\n- What you get this week\n\n**Questions to ask**\n- What date matters most to you?\n\n**Questions they may ask**\n- Why were we not told earlier?\n- What if it slips again?\n\n**Likely objections**\n- **This is unacceptable**\n  → I understand. Here is what changes.\n\n**Useful expressions**\n- *revised timeline*: when presenting the date\n\n**Closing:** “So we agree on 15 January with weekly check-ins.”\n\n*AI-generated simulation profile of Sarah, the client's project director: No emails or messages from Sarah, the client's project director were shared, so their communication style is unknown. The simulation uses a neutral professional style and the concerns you described.*\n\nSay **practice** to rehearse it, **revise <note>** to change it, or **schedule** to plan practice.",
+  "card": true
+ },
+ {
+  "from": "user",
+  "text": {
+   "action": "practice"
+  }
+ },
+ {
+  "from": "lango",
+  "text": "*Practice 1 starts. I'm now playing Sarah, the client's project director (an AI simulation). No feedback until you say **end**.*",
+  "card": true
+ },
+ {
+  "from": "lango",
+  "text": "Sarah here. Why am I only hearing about this delay now?",
+  "card": false
+ },
+ {
+  "from": "user",
+  "text": "Hi Sarah, thanks for making time. I want to be upfront: the integration will be three weeks late."
+ },
+ {
+  "from": "lango",
+  "text": "That is not a date. What exactly can you commit to?",
+  "card": false
+ },
+ {
+  "from": "user",
+  "text": "Your API access reached us on 2 December instead of 10 November. We can deliver on 15 January with weekly calls."
+ },
+ {
+  "from": "lango",
+  "text": "And if it slips again?",
+  "card": false
+ },
+ {
+  "from": "user",
+  "text": {
+   "action": "end"
+  }
+ },
+ {
+  "from": "lango",
+  "text": "## Coaching report (attempt 1)\nCommunication 3.0/5 · Language 3.0/5 · Overall 3.0/5\n\n**What you did well**\n- Clear apology\n\n**Where it weakened**\n- Vague date\n\n**Three highest-impact improvements**\n- Give one date\n- Name the cause once\n- Close with a next step\n\n**From your answers**\n- You said: “maybe in January”\n  Better: “On 15 January”\n  Why: A date builds trust\n\n**Questions you could have asked**\n- What would make this date work for you?\n\n**Exercises**\n- Say your opening in under 30 words\n\n**Goal:** Partly: no date agreed yet.\n\n| Rubric criterion | Score | Evidence |\n|---|---|---|\n| Ideas are easy to follow | 3/5 | “we will deliver” |\n| Answers have a clear point, reason and next step | 3/5 | “we will deliver” |\n| Answers address what was asked | 3/5 | “we will deliver” |\n| Explains and justifies own position | 3/5 | “we will deliver” |\n| Handles pushback without giving in or getting defensive | 3/5 | “we will deliver” |\n| Respectful, calm, trustworthy tone | 3/5 | “we will deliver” |\n| Moves the conversation toward the stated goal | 3/5 | “we will deliver” |\n| Grammatically correct | 3/5 | “we will deliver” |\n| Precise, varied word choice | 3/5 | “we will deliver” |\n| Sounds natural for the situation | 3/5 | “we will deliver” |\n\n| Text measurement (your lines only) | Value |\n|---|---|\n| Answers given | 2 |\n| Average words per answer | 19.5 |\n| Answers over 120 words | 0 |\n| Answers under 6 words | 0 |\n| Questions you asked | 0 |\n| Concrete details (dates, numbers, times) | 6 |\n| Hedging words per 100 words | 0.0 |\n| Typed filler words per 100 words | 0.0 |\n| Apologies | 0 |\n| Repeated 3-word phrases (%) | 0.0 |\n\n*Scores are a coaching rubric applied to your typed answers, not a measure of psychological confidence. There was no audio, so voice, pace and tone were not assessed.*\n\nSay **practice** to try again, or **schedule** to plan your practice.",
+  "card": true
+ },
+ {
+  "from": "user",
+  "text": "schedule 2026-12-21 10:00 Europe/London"
+ },
+ {
+  "from": "lango",
+  "text": "**Proposed practice schedule** (not active until you confirm):\n- `R-F2C82001` · Sat 19 Dec, 10:00 (Europe/London) · Initial preparation: read your plan and refine your key points · proposed · delivery: not_sent\n- `R-A2B27809` · Sun 20 Dec, 10:00 (Europe/London) · Full practice session with Lango (say 'practice') · proposed · delivery: not_sent\n- `R-8A459A18` · Mon 21 Dec, 09:00 (Europe/London) · Final review: opening, three talking points, closing · proposed · delivery: not_sent\n- `R-E6864B79` · Mon 21 Dec, 09:45 (Europe/London) · Last look: the questions they are most likely to ask · proposed · delivery: not_sent\n\nSay **confirm reminders** or **cancel reminders**.",
+  "card": true
+ },
+ {
+  "from": "user",
+  "text": {
+   "action": "confirm_reminders"
+  }
+ },
+ {
+  "from": "lango",
+  "text": "Confirmed 4 reminder(s). While this agent is running, Lango will try to message you at those times. A reminder is marked delivered only when your chat acknowledges it; ASI:One display of messages an agent sends on its own is not verified yet. Say `reminders` to check.",
+  "card": false
+ }
+]

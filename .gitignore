@@ -1,0 +1,8 @@
+.venv/
+.env
+*.db
+*.db-journal
+__pycache__/
+.pytest_cache/
+private_keys.json
+*.log
