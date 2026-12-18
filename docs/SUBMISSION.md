@@ -40,4 +40,4 @@ rehearsal.
 **Agent address:** `<fill in after first run with your seed>`
 **Agentverse profile:** `<fill in>`
 **Demo video:** `<fill in>`
-**Repository:** `<fill in; private until you approve publishing>`
+**Repository:** https://github.com/Muaz-0/lango-confidence-agent

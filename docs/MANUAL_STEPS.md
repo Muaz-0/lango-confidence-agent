@@ -15,6 +15,6 @@ These need your accounts, keys or approval. Nothing here has been done for you.
    host it on a server. That may cost money, so it has not been set up.
 8. **Read the official hackpack and submission rules** (fetch.ai / innovationlab.fetch.ai). Add any badge or field
    they require, such as a hackathon badge. These could not be read from the build environment.
-9. **Decide about the GitHub repository.** It is local only right now, on branch `feature/fetch-ai-agent`. Create a
-   remote and push only when you are ready. Make it public only if the rules require it.
+9. **GitHub repository:** https://github.com/Muaz-0/lango-confidence-agent (public). Never commit `.env` or
+   `private_keys.json`; `.gitignore` already excludes them.
 10. **Record the demo video** and fill in the placeholders in docs/SUBMISSION.md. Submit when you are happy with it.
