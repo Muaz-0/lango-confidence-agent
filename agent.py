@@ -5,14 +5,18 @@ Run:  python agent.py          (reads settings from .env; see START_HERE.md)
 from __future__ import annotations
 
 import asyncio
+import base64
+import hashlib
 import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 
 from dotenv import load_dotenv
+
+load_dotenv()  # before project imports, so every module sees .env values
 from uagents import Agent, Context, Protocol
 from uagents_core.contrib.protocols.chat import (
     ChatAcknowledgement,
@@ -25,19 +29,22 @@ from uagents_core.contrib.protocols.chat import (
     chat_protocol_spec,
 )
 from uagents_core.contrib.protocols.chat.cards import create_card_content, extract_card_response
+from uagents_core.storage import ExternalStorage
+from uagents_core.types import DeliveryStatus
 
-from lango_agent.context_bridge import ContextError, check_attachment
+from lango_agent.context_bridge import MAX_ITEM_CHARS, TEXT_MIME, ContextError
 from lango_agent.llm import ASI1Client
 from lango_agent.service import HELP, LangoService
 from lango_agent.store import Store
 
-load_dotenv()
 ROOT = Path(__file__).parent
 log = logging.getLogger("lango")
 
 AGENT_NAME = os.getenv("AGENT_NAME", "lango-confidence-agent")
 SEED = os.getenv("AGENT_SEED_PHRASE", "")
 PORT = int(os.getenv("AGENT_PORT", "8001"))
+REMINDER_STALE_AFTER = timedelta(hours=2)  # reminders missed while the agent was offline are not sent late
+MAX_ATTACHMENT_BYTES = 200_000
 DESCRIPTION = ("Prepare for an important conversation: Lango builds a preparation package from your context, lets "
                "you rehearse with a realistic AI simulation of the other person, coaches you afterwards with a "
                "transparent rubric, compares attempts and plans your practice reminders.")
@@ -61,7 +68,7 @@ _user_locks: dict[str, asyncio.Lock] = {}
 
 
 def parse_inbound(msg: ChatMessage) -> tuple[str, dict | None, str | None]:
-    """Returns (text, card selection, special) from a ChatMessage. special: 'start' | 'end' | 'cancelled' | notice."""
+    """Returns (text, card selection, special) from a ChatMessage. special: 'start' | 'end' | 'cancelled'."""
     texts, selection, special = [], None, None
     for item in msg.content:
         if isinstance(item, TextContent):
@@ -78,12 +85,6 @@ def parse_inbound(msg: ChatMessage) -> tuple[str, dict | None, str | None]:
             special = special or "start"
         elif isinstance(item, EndSessionContent):
             special = special or "end"
-        elif isinstance(item, ResourceContent):
-            try:
-                res = item.resource[0] if isinstance(item.resource, list) else item.resource
-                check_attachment((res.metadata or {}).get("mime_type", ""))
-            except ContextError as e:
-                special = str(e)
     text = "\n".join(t for t in texts if t).strip()
     # Fallback: some clients send the card selection as JSON text.
     if selection is None and text.startswith("{") and text.endswith("}"):
@@ -94,6 +95,44 @@ def parse_inbound(msg: ChatMessage) -> tuple[str, dict | None, str | None]:
         except ValueError:
             pass
     return text, selection, special
+
+
+def resources(msg: ChatMessage) -> list[tuple[str, str]]:
+    """(resource_id, mime_type) for each attachment in the message."""
+    out = []
+    for item in msg.content:
+        if isinstance(item, ResourceContent):
+            res = item.resource[0] if isinstance(item.resource, list) else item.resource
+            out.append((str(item.resource_id), (res.metadata or {}).get("mime_type", "")))
+    return out
+
+
+def fetch_attachment_text(identity, resource_id: str, mime: str) -> str:
+    """Downloads an attachment from Agentverse storage with the agent's own identity (the pattern used by
+    Fetch.ai's attachment examples) and returns its text. Only text formats are accepted."""
+    if mime.split(";")[0].strip() not in TEXT_MIME | {"text/csv"}:
+        raise ContextError(f"I can read text files (.txt, .md, .eml, .csv), not '{mime or 'unknown'}'. "
+                           "For a PDF or Word file, paste the relevant text into the chat.")
+    try:
+        data = ExternalStorage(identity=identity).download(resource_id)
+    except Exception as e:  # network, permission or format problems: never crash the handler
+        raise ContextError("I couldn't open that file. Please paste its text into the chat instead.") from e
+    raw = data.get("contents", "") if isinstance(data, dict) else ""
+    try:
+        blob = base64.b64decode(raw, validate=True) if isinstance(raw, str) else bytes(raw)
+    except (ValueError, TypeError):
+        blob = raw.encode() if isinstance(raw, str) else b""
+    if len(blob) > MAX_ATTACHMENT_BYTES:
+        blob = blob[:MAX_ATTACHMENT_BYTES]
+    text = blob.decode("utf-8", errors="replace").strip()
+    if len(text) < 20:
+        raise ContextError("That file looks empty. Please paste its text into the chat instead.")
+    return text[: MAX_ITEM_CHARS * 2]
+
+
+def user_tag(sender: str, session) -> str:
+    """Short, non-reversible tag for logs, to check per-user separation without logging addresses or content."""
+    return hashlib.sha256(sender.encode()).hexdigest()[:8] + f"/{str(session)[:8]}"
 
 
 def to_message(r: dict) -> ChatMessage:
@@ -109,8 +148,6 @@ async def respond(user: str, text: str, selection: dict | None, special: str | N
         return [{"text": HELP if not m else f"Welcome back. {service.status_text(user, m)}", "card": None}]
     if special == "cancelled":
         return [{"text": "No problem. Type your answer instead, or say **help**.", "card": None}]
-    if special and special not in ("start", "end"):
-        return [{"text": special, "card": None}]
     if not text and not selection:
         return []
     lock = _user_locks.setdefault(user, asyncio.Lock())
@@ -121,9 +158,27 @@ async def respond(user: str, text: str, selection: dict | None, special: str | N
 @protocol.on_message(ChatMessage)
 async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
     await ctx.send(sender, ChatAcknowledgement(timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id))
+    ctx.logger.info(f"chat message from {user_tag(sender, ctx.session)}")
     text, selection, special = parse_inbound(msg)
     try:
-        replies = await respond(sender, text, selection, special)
+        files = resources(msg)
+        if files:
+            replies = []
+            lock = _user_locks.setdefault(sender, asyncio.Lock())
+            for rid, mime in files[:3]:
+                try:
+                    identity = getattr(ctx.agent, "identity", None) or agent._identity
+                    body = await asyncio.to_thread(fetch_attachment_text, identity, rid, mime)
+                    async with lock:
+                        replies += await asyncio.to_thread(service.import_attachment, sender, body)
+                except ContextError as e:
+                    replies.append({"text": str(e), "card": None})
+            if text or selection:
+                replies += await respond(sender, text, selection, special)
+        else:
+            if service.is_slow(sender, text, selection):
+                await ctx.send(sender, ChatMessage(content=[TextContent(text="Working on it… this can take up to a minute.")]))
+            replies = await respond(sender, text, selection, special)
     except Exception:  # never leave the user without an answer; never log their content
         ctx.logger.exception("Unhandled error while processing a message")
         replies = [{"text": "Sorry, something went wrong on my side. Please try again.", "card": None}]
@@ -144,17 +199,22 @@ def reminder_text(r: dict) -> str:
 
 @agent.on_interval(period=60.0)
 async def send_due_reminders(ctx: Context):
-    """Sends confirmed reminders that are due. Marks them 'send_attempted'; only an acknowledgement marks them
-    'acknowledged'. Whether ASI:One shows agent-initiated messages to the user has not been verified."""
-    now = datetime.now(timezone.utc).isoformat(timespec="minutes")
-    for r in service.store.due_reminders(now):
+    """Sends confirmed reminders that are due. A reminder is claimed atomically first, so it is never sent twice.
+    The transport result decides 'send_attempted' or 'failed'; only a ChatAcknowledgement from the user's client
+    marks it 'acknowledged'. Whether ASI:One shows agent-initiated messages to its users is not verified."""
+    now = datetime.now(timezone.utc)
+    stale = (now - REMINDER_STALE_AFTER).isoformat(timespec="minutes")
+    for r in service.store.due_reminders(now.isoformat(timespec="minutes"), stale_before_utc=stale):
+        if not service.store.claim_reminder(r["id"]):
+            continue
         msg_id = uuid4()
         try:
-            await ctx.send(r["user"], ChatMessage(content=[TextContent(text=reminder_text(r))], msg_id=msg_id))
-            service.store.mark_delivery(r["id"], "send_attempted", str(msg_id))
+            status = await ctx.send(r["user"], ChatMessage(content=[TextContent(text=reminder_text(r))], msg_id=msg_id))
+            ok = getattr(status, "status", None) != DeliveryStatus.FAILED
         except Exception:
             ctx.logger.exception("Reminder send failed")
-            service.store.mark_delivery(r["id"], "failed")
+            ok = False
+        service.store.mark_delivery(r["id"], "send_attempted" if ok else "failed", str(msg_id))
 
 
 @agent.on_event("startup")

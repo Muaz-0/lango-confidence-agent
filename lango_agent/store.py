@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS reminders (
   purpose TEXT NOT NULL,
   points TEXT NOT NULL,
   status TEXT NOT NULL,          -- proposed | confirmed | cancelled
-  delivery TEXT NOT NULL,        -- not_sent | send_attempted | acknowledged | failed
+  delivery TEXT NOT NULL,        -- not_sent | sending | send_attempted | acknowledged | shown_in_reply | failed | expired
   sent_msg_id TEXT,
   updated_at TEXT NOT NULL
 );
@@ -58,7 +58,7 @@ def now_iso() -> str:
 
 class Store:
     def __init__(self, path: str = "lango.db"):
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()  # one connection shared by worker threads: serialise all access
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
@@ -81,36 +81,40 @@ class Store:
         return self.get_mission(user, mid)
 
     def get_mission(self, user: str, mid: str) -> dict[str, Any] | None:
-        row = self.db.execute("SELECT * FROM missions WHERE id=? AND user=?", (mid, user)).fetchone()
-        if not row:
-            return None
-        return {"id": row["id"], "user": row["user"], "status": row["status"], **json.loads(row["data"])}
+        with self._lock:
+            row = self.db.execute("SELECT * FROM missions WHERE id=? AND user=?", (mid, user)).fetchone()
+            if not row:
+                return None
+            return {"id": row["id"], "user": row["user"], "status": row["status"], **json.loads(row["data"])}
 
     def save_mission(self, user: str, mission: dict[str, Any], status: str | None = None) -> dict[str, Any]:
-        current = self.get_mission(user, mission["id"])
-        if current is None:
-            raise KeyError(mission["id"])
-        new_status = status or current["status"]
-        if new_status not in TRANSITIONS.get(current["status"], set()):
-            raise InvalidState(f"Cannot go from {current['status']} to {new_status}")
-        data = {k: v for k, v in mission.items() if k not in ("id", "user", "status")}
-        with self._lock:
+        with self._lock:  # check-then-write must be atomic
+            current = self.get_mission(user, mission["id"])
+            if current is None:
+                raise KeyError(mission["id"])
+            new_status = status or current["status"]
+            if new_status not in TRANSITIONS.get(current["status"], set()):
+                raise InvalidState(f"Cannot go from {current['status']} to {new_status}")
+            data = {k: v for k, v in mission.items() if k not in ("id", "user", "status")}
             self.db.execute(
                 "UPDATE missions SET data=?, status=?, updated_at=? WHERE id=? AND user=?",
                 (json.dumps(data), new_status, now_iso(), mission["id"], user),
             )
             self.db.commit()
-        return self.get_mission(user, mission["id"])
+            mission["status"] = new_status
+            return self.get_mission(user, mission["id"])
 
     def list_missions(self, user: str) -> list[dict[str, Any]]:
-        rows = self.db.execute(
-            "SELECT id FROM missions WHERE user=? ORDER BY updated_at DESC", (user,)
-        ).fetchall()
-        return [self.get_mission(user, r["id"]) for r in rows]
+        with self._lock:
+            rows = self.db.execute(
+                "SELECT id FROM missions WHERE user=? ORDER BY updated_at DESC", (user,)
+            ).fetchall()
+            return [self.get_mission(user, r["id"]) for r in rows]
 
     def active_mission(self, user: str) -> dict[str, Any] | None:
-        row = self.db.execute("SELECT active_mission FROM users WHERE user=?", (user,)).fetchone()
-        return self.get_mission(user, row["active_mission"]) if row and row["active_mission"] else None
+        with self._lock:
+            row = self.db.execute("SELECT active_mission FROM users WHERE user=?", (user,)).fetchone()
+            return self.get_mission(user, row["active_mission"]) if row and row["active_mission"] else None
 
     def set_active(self, user: str, mid: str | None) -> None:
         with self._lock:
@@ -144,8 +148,23 @@ class Store:
         if mission_id:
             q += " AND mission_id=?"
             args.append(mission_id)
-        rows = self.db.execute(q + " ORDER BY scheduled_utc", args).fetchall()
+        with self._lock:
+            rows = self.db.execute(q + " ORDER BY scheduled_utc", args).fetchall()
         return [{**dict(r), "points": json.loads(r["points"])} for r in rows]
+
+    def confirm_proposed(self, user: str, mission_id: str) -> int:
+        """Confirms the mission's proposed reminders. A confirmed set from an earlier schedule is cancelled, so
+        rescheduling never leaves two sets active. Returns how many were confirmed."""
+        with self._lock:
+            n = self.db.execute("SELECT COUNT(*) FROM reminders WHERE user=? AND mission_id=? AND status='proposed'",
+                                (user, mission_id)).fetchone()[0]
+            if n:
+                self.db.execute("UPDATE reminders SET status='cancelled', updated_at=? WHERE user=? AND mission_id=? "
+                                "AND status='confirmed' AND delivery IN ('not_sent','failed')", (now_iso(), user, mission_id))
+                self.db.execute("UPDATE reminders SET status='confirmed', updated_at=? WHERE user=? AND mission_id=? "
+                                "AND status='proposed'", (now_iso(), user, mission_id))
+            self.db.commit()
+            return n
 
     def set_reminder_status(self, user: str, rid: str | None, status: str, mission_id: str | None = None) -> int:
         """Updates one reminder (by id) or all of a mission's non-cancelled reminders. Returns rows changed."""
@@ -173,11 +192,35 @@ class Store:
             self.db.commit()
             return cur.rowcount
 
-    def due_reminders(self, now_utc: str) -> list[dict[str, Any]]:
-        rows = self.db.execute(
-            "SELECT * FROM reminders WHERE status='confirmed' AND delivery='not_sent' AND scheduled_utc<=?",
-            (now_utc,),
-        ).fetchall()
+    def due_reminders(self, now_utc: str, stale_before_utc: str | None = None) -> list[dict[str, Any]]:
+        """Confirmed reminders that are due and not yet sent. Ones older than `stale_before_utc` (the agent was
+        offline at the time) are marked 'expired' instead of being sent late."""
+        with self._lock:
+            if stale_before_utc:
+                self.db.execute("UPDATE reminders SET delivery='expired', updated_at=? WHERE status='confirmed' "
+                                "AND delivery='not_sent' AND scheduled_utc<?", (now_iso(), stale_before_utc))
+                self.db.commit()
+            rows = self.db.execute(
+                "SELECT * FROM reminders WHERE status='confirmed' AND delivery='not_sent' AND scheduled_utc<=?",
+                (now_utc,),
+            ).fetchall()
+        return [{**dict(r), "points": json.loads(r["points"])} for r in rows]
+
+    def claim_reminder(self, rid: str) -> bool:
+        """Atomically moves a reminder from not_sent to sending, so it can never be sent twice."""
+        with self._lock:
+            cur = self.db.execute("UPDATE reminders SET delivery='sending', updated_at=? WHERE id=? AND "
+                                  "delivery='not_sent' AND status='confirmed'", (now_iso(), rid))
+            self.db.commit()
+            return cur.rowcount == 1
+
+    def unseen_due(self, user: str, now_utc: str) -> list[dict[str, Any]]:
+        """This user's confirmed reminders that are due but have no acknowledgement yet."""
+        with self._lock:
+            rows = self.db.execute(
+                "SELECT * FROM reminders WHERE user=? AND status='confirmed' AND scheduled_utc<=? AND "
+                "delivery IN ('not_sent','send_attempted','failed','expired') ORDER BY scheduled_utc", (user, now_utc),
+            ).fetchall()
         return [{**dict(r), "points": json.loads(r["points"])} for r in rows]
 
     def mark_delivery(self, rid: str, delivery: str, msg_id: str | None = None) -> None:

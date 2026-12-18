@@ -14,7 +14,8 @@ uses ASI:One as its only language model.
 
 1. **Understands the situation.** It extracts topic, counterpart, relationship, goal and situation. It asks at most two
    questions at a time, keeps confirmed and inferred facts apart, and points out contradictions.
-2. **Uses your context.** Paste emails, message excerpts, notes or transcripts. Lango only knows what you share.
+2. **Uses your context.** Paste emails, message excerpts, notes or transcripts, or attach a text file (.txt, .md,
+   .eml, .csv). Lango only knows what you share.
 3. **Builds a communication profile** of the other person from that evidence, quoting it. Without evidence the profile
    is labelled *"AI-generated simulation profile"* and every trait is marked unknown.
 4. **Writes a preparation package:** objective, summary, opening line, three talking points, questions to ask,
@@ -28,7 +29,9 @@ uses ASI:One as its only language model.
 7. **Second attempt.** The scenario stays the same but the questions are new. The same rubric and measurements are
    used, and a before/after table is shown.
 8. **Practice schedule.** Reminders are fitted to the time left before your conversation. They are only *proposed*
-   until you confirm them, and you can move or cancel each one.
+   until you confirm them, and you can move or cancel each one. Confirmed reminders come with one-click Google
+   Calendar and Outlook links. Lango also shows due reminders when you next write, and tries to message you while it
+   is running.
 9. **Real conversation review.** Paste a transcript with speaker labels and Lango compares it with your practice. Only
    your own lines are assessed.
 
@@ -60,8 +63,10 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env    # then add ASI1_API_KEY and AGENT_SEED_PHRASE
 python agent.py         # prints the agent address and an Agentverse inspector link
-pytest -q               # 50 tests, no network or keys needed
-python scripts/local_acp_e2e.py   # two agents talk over the Chat Protocol locally
+python scripts/preflight.py        # readiness check (2 tiny real ASI:One calls if a key is set)
+pytest -q               # 75 tests, no network or keys needed
+python scripts/local_acp_e2e.py   # two agents talk over the Chat Protocol locally (mock model)
+python scripts/local_acp_e2e.py --real   # the same with real ASI:One (needs ASI1_API_KEY)
 ```
 
 ## Project layout

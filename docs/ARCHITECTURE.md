@@ -5,8 +5,9 @@ ASI:One chat / Agentverse chat / any uAgent
         │  Agent Chat Protocol (ChatMessage ⇄ ChatAcknowledgement), via Agentverse mailbox
         ▼
 agent.py ─ uAgent "lango-confidence-agent"
-  • on ChatMessage: acknowledge first → parse (text, card response, JSON-text fallback, start/end session,
-    attachments refused politely) → per-user lock → LangoService.handle → reply ChatMessage(Text + card)
+  • on ChatMessage: acknowledge first → parse (text, card response, JSON-text fallback, start/end session)
+    → text attachments downloaded via ExternalStorage → "Working on it…" before slow steps
+    → per-user lock → LangoService.handle → reply ChatMessage(Text + card)
   • on ChatAcknowledgement: marks a reminder "acknowledged" if it acknowledges a reminder message
   • every 60 s: sends confirmed, due reminders → "send_attempted"
         │
@@ -48,12 +49,21 @@ roleplay prompt forbids feedback, and `_in_character` removes any line that star
 ## Reminders: what "delivered" means
 
 A reminder row stores the mission ID, reminder ID, UTC time, time zone, purpose, points, `status`
-(proposed/confirmed/cancelled) and `delivery` (not_sent/send_attempted/acknowledged/failed).
-- Only `confirmed` reminders are sent, and each is sent once.
-- After `ctx.send` the delivery state is `send_attempted`. It is not called delivered.
-- It becomes `acknowledged` only when the recipient's client sends a `ChatAcknowledgement` for that message ID, from
-  the same user address.
-- Reminders are sent only while the agent process is running.
+(proposed/confirmed/cancelled) and `delivery`.
+
+- **Proposed until confirmed.** Confirming a new schedule cancels the mission's earlier unsent set.
+- **Calendar links.** On confirmation the user gets pre-filled Google Calendar and Outlook links for each reminder.
+  This is the reliable path.
+- **Agent send.** Every 60 seconds, confirmed due reminders are claimed atomically (`not_sent → sending`), so none
+  is sent twice. They are then sent with `ctx.send`:
+  - transport `FAILED` → `failed`;
+  - otherwise → `send_attempted`;
+  - a `ChatAcknowledgement` from the same user → `acknowledged`.
+- **Missed reminders.** Reminders more than 2 hours late (because the agent was offline) become `expired` instead
+  of being sent late.
+- **Next reply.** Any due, unacknowledged reminder is shown at the top of the user's next reply
+  (`shown_in_reply`).
+- **Nothing is ever called "delivered" without an acknowledgement.** Sending only happens while the agent runs.
 
 ## Context Bridge
 

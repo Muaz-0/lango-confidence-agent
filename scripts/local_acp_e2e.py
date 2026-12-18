@@ -40,16 +40,33 @@ STEPS = [
     "schedule 2026-12-21 10:00 Europe/London",
     {"action": "confirm_reminders"},
 ]
+PRACTICE_REPLIES = {4, 5}  # steps whose answer comes from the simulated counterpart
 client = Agent(name="e2e-client", seed="e2e client seed phrase for lango local test")
-state = {"step": 0, "acks": 0, "log": [], "waiting": 0}
+state = {"step": 0, "acks": 0, "sent": 0, "log": []}
 
 
 async def send_step(ctx: Context):
     if state["step"] >= len(STEPS):
         out = ROOT / "docs" / ("e2e_real_transcript.json" if REAL else "e2e_mock_transcript.json")
         out.write_text(json.dumps(state["log"], indent=1, ensure_ascii=False))
-        print(f"E2E DONE: {len(STEPS)} steps, {state['acks']} acknowledgements -> {out.name}", flush=True)
-        os._exit(0)
+        replies = [e["text"] for e in state["log"] if e["from"] == "lango"]
+        checks = {
+            "mission created": any("mission `M-" in t for t in replies),
+            "preparation package": any("Preparation package" in t for t in replies),
+            "practice started, no feedback": any("No feedback until you say" in t for t in replies),
+            "in-character replies": sum(1 for e in state["log"] if e.get("role") == "them") >= 3,
+            "no coaching during practice": not any(w in t.lower() for e in state["log"] if e.get("role") == "them"
+                                                   for t in [e["text"]] for w in ("feedback", "score", "tip:")),
+            "coaching report after end": any("Coaching report" in t for t in replies),
+            "schedule proposed": any("Proposed practice schedule" in t for t in replies),
+            "reminders confirmed": any("Confirmed" in t and "reminder" in t for t in replies),
+            "every message acknowledged": state["acks"] == state["sent"],
+        }
+        for k, v in checks.items():
+            print(("PASS " if v else "FAIL ") + k, flush=True)
+        print(f"E2E {'PASSED' if all(checks.values()) else 'FAILED'}: {len(STEPS)} steps, {state['acks']}/"
+              f"{state['sent']} acknowledged -> docs/{out.name}", flush=True)
+        os._exit(0 if all(checks.values()) else 1)
     s = STEPS[state["step"]]
     state["step"] += 1
     if isinstance(s, dict):  # a card button press, sent as a JSON text fallback
@@ -57,6 +74,7 @@ async def send_step(ctx: Context):
     else:
         content = [TextContent(text=s)]
     state["log"].append({"from": "user", "text": s})
+    state["sent"] += 1
     await ctx.send(lango.agent.address, ChatMessage(content=content))
 
 
@@ -75,9 +93,15 @@ async def got(ctx: Context, sender: str, msg: ChatMessage):
     await ctx.send(sender, ChatAcknowledgement(acknowledged_msg_id=msg.msg_id))
     text = "\n".join(c.text for c in msg.content if isinstance(c, TextContent))
     has_card = any(isinstance(c, MetadataContent) for c in msg.content)
-    state["log"].append({"from": "lango", "text": text, "card": has_card})
-    # Practice start sends two messages (intro + first line); wait for the in-character line.
+    in_practice = state["log"] and state["log"][-1].get("practice")
+    entry = {"from": "lango", "text": text, "card": has_card}
     if text.startswith("*Practice") and "No feedback" in text:
+        entry["practice"] = True
+    elif in_practice or (state["step"] in PRACTICE_REPLIES):
+        entry["role"] = "them"
+    state["log"].append(entry)
+    # Messages that are not the answer itself: progress notes and the practice intro (the first line follows).
+    if text.startswith("Working on it") or entry.get("practice"):
         return
     await send_step(ctx)
 

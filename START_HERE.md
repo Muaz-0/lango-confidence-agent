@@ -65,13 +65,15 @@ The last command downloads the building blocks. It takes a minute or two.
 
 The `.env` file stays on your Mac. It is never uploaded to GitHub.
 
-## Step 4: Check that everything works (optional, 10 seconds)
+## Step 4: Check that everything is ready
 
 ```bash
-python -m pytest -q
+python scripts/preflight.py
 ```
 
-You should see `50 passed`. These checks do not use your key.
+Each line says PASS, WARN or FAIL. It checks your settings and makes two tiny test requests to ASI:One with
+your key. Fix any FAIL line first; the table at the bottom of this page helps. When it says **READY TO START**,
+continue. (Optional: `python -m pytest -q` runs the 75 offline checks.)
 
 ## Step 5: Start the agent
 
@@ -128,6 +130,8 @@ New agents can take some time before ASI:One search shows them. Chatting from th
 | `ASI1_API_KEY is not set` | Do step 3 again and make sure you saved `.env`. |
 | `ASI:One rejected the API key (401)` | The key is wrong or deleted. Create a new one on asi1.ai. |
 | `rate limit (429)` | Wait one minute and try again. |
+| `does not accept the model` | In `.env`, set `ASI1_MODEL=asi1-mini` (or a model name shown in your asi1.ai account) and try again. |
+| `FAIL Agentverse reachable` | Check your internet connection. |
 | `Failed to connect to mailbox server` | Check your internet, then do step 6 again. |
 | `command not found: python` | Run `source .venv/bin/activate` first. |
 | The agent address changed | `AGENT_SEED_PHRASE` is missing or changed in `.env`. |

@@ -21,8 +21,9 @@ def agent_mod(tmp_path, monkeypatch):
 
 
 class FakeCtx:
-    def __init__(self):
-        self.sent = []
+    def __init__(self, status=None):
+        self.sent, self.status = [], status
+        self.session = uuid.uuid4()
 
         class L:
             def info(self, *a): pass
@@ -30,8 +31,13 @@ class FakeCtx:
             def exception(self, *a): pass
         self.logger = L()
 
+        class A:
+            identity = None
+        self.agent = A()
+
     async def send(self, to, msg):
         self.sent.append((to, msg))
+        return self.status
 
 
 def run(coro):
@@ -70,13 +76,10 @@ def test_card_response_and_json_text_fallback(agent_mod):
     assert agent_mod.parse_inbound(m2) == ("", {"action": "end"}, None)
 
 
-def test_start_session_and_attachment(agent_mod):
-    from uagents_core.contrib.protocols.chat import ChatMessage, Resource, ResourceContent, StartSessionContent
+def test_start_session_greets(agent_mod):
+    from uagents_core.contrib.protocols.chat import ChatMessage, StartSessionContent
     replies = run(agent_mod.respond("u", *agent_mod.parse_inbound(ChatMessage(content=[StartSessionContent()]))))
     assert "Lango Confidence Agent" in replies[0]["text"]
-    res = ResourceContent(resource_id=uuid.uuid4(), resource=Resource(uri="x", metadata={"mime_type": "audio/mpeg"}))
-    text, sel, special = agent_mod.parse_inbound(ChatMessage(content=[res]))
-    assert "not supported" in special
 
 
 def test_reminder_send_marks_attempt_and_ack_confirms(agent_mod):
@@ -87,7 +90,9 @@ def test_reminder_send_marks_attempt_and_ack_confirms(agent_mod):
     run(agent_mod.send_due_reminders(ctx))
     assert ctx.sent == []  # proposed reminders are never sent
     svc.handle("agent1quser", "confirm reminders")
-    svc.store.db.execute("UPDATE reminders SET scheduled_utc='2000-01-01T00:00+00:00'")
+    from datetime import datetime, timedelta, timezone
+    due = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat(timespec="minutes")
+    svc.store.db.execute("UPDATE reminders SET scheduled_utc=?", (due,))
     run(agent_mod.send_due_reminders(ctx))
     assert len(ctx.sent) == 4 and "practice reminder" in ctx.sent[0][1].content[0].text
     rems = svc.store.reminders("agent1quser")

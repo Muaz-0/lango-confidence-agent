@@ -5,7 +5,7 @@
  },
  {
   "from": "lango",
-  "text": "I have what I need for mission `M-5F44759C`. Say **prepare** to build your preparation, or paste an email, previous messages or notes first so the simulation is closer to reality.",
+  "text": "I have what I need for mission `M-A5274B38`. Say **prepare** to build your preparation, or paste an email, previous messages or notes first so the simulation is closer to reality.",
   "card": true
  },
  {
@@ -16,7 +16,12 @@
  },
  {
   "from": "lango",
-  "text": "## Preparation package (M-5F44759C)\n**Objective:** Agree 15 January\n\n**Situation:** Three weeks late due to late API access\n\n**Opening:** “Thanks for making time, Sarah. I want to be upfront about the timeline.”\n\n**Three talking points**\n- Cause\n- New plan\n- What you get this week\n\n**Questions to ask**\n- What date matters most to you?\n\n**Questions they may ask**\n- Why were we not told earlier?\n- What if it slips again?\n\n**Likely objections**\n- **This is unacceptable**\n  → I understand. Here is what changes.\n\n**Useful expressions**\n- *revised timeline*: when presenting the date\n\n**Closing:** “So we agree on 15 January with weekly check-ins.”\n\n*AI-generated simulation profile of Sarah, the client's project director: No emails or messages from Sarah, the client's project director were shared, so their communication style is unknown. The simulation uses a neutral professional style and the concerns you described.*\n\nSay **practice** to rehearse it, **revise <note>** to change it, or **schedule** to plan practice.",
+  "text": "Working on it… this can take up to a minute.",
+  "card": false
+ },
+ {
+  "from": "lango",
+  "text": "## Preparation package (M-A5274B38)\n**Objective:** Agree 15 January\n\n**Situation:** Three weeks late due to late API access\n\n**Opening:** “Thanks for making time, Sarah. I want to be upfront about the timeline.”\n\n**Three talking points**\n- Cause\n- New plan\n- What you get this week\n\n**Questions to ask**\n- What date matters most to you?\n\n**Questions they may ask**\n- Why were we not told earlier?\n- What if it slips again?\n\n**Likely objections**\n- **This is unacceptable**\n  → I understand. Here is what changes.\n\n**Useful expressions**\n- *revised timeline*: when presenting the date\n\n**Closing:** “So we agree on 15 January with weekly check-ins.”\n\n*AI-generated simulation profile of Sarah, the client's project director: No emails or messages from Sarah, the client's project director were shared, so their communication style is unknown. The simulation uses a neutral professional style and the concerns you described.*\n\nSay **practice** to rehearse it, **revise <note>** to change it, or **schedule** to plan practice.",
   "card": true
  },
  {
@@ -28,12 +33,14 @@
  {
   "from": "lango",
   "text": "*Practice 1 starts. I'm now playing Sarah, the client's project director (an AI simulation). No feedback until you say **end**.*",
-  "card": true
+  "card": true,
+  "practice": true
  },
  {
   "from": "lango",
   "text": "Sarah here. Why am I only hearing about this delay now?",
-  "card": false
+  "card": false,
+  "role": "them"
  },
  {
   "from": "user",
@@ -42,7 +49,8 @@
  {
   "from": "lango",
   "text": "That is not a date. What exactly can you commit to?",
-  "card": false
+  "card": false,
+  "role": "them"
  },
  {
   "from": "user",
@@ -51,7 +59,8 @@
  {
   "from": "lango",
   "text": "And if it slips again?",
-  "card": false
+  "card": false,
+  "role": "them"
  },
  {
   "from": "user",
@@ -61,7 +70,12 @@
  },
  {
   "from": "lango",
-  "text": "## Coaching report (attempt 1)\nCommunication 3.0/5 · Language 3.0/5 · Overall 3.0/5\n\n**What you did well**\n- Clear apology\n\n**Where it weakened**\n- Vague date\n\n**Three highest-impact improvements**\n- Give one date\n- Name the cause once\n- Close with a next step\n\n**From your answers**\n- You said: “maybe in January”\n  Better: “On 15 January”\n  Why: A date builds trust\n\n**Questions you could have asked**\n- What would make this date work for you?\n\n**Exercises**\n- Say your opening in under 30 words\n\n**Goal:** Partly: no date agreed yet.\n\n| Rubric criterion | Score | Evidence |\n|---|---|---|\n| Ideas are easy to follow | 3/5 | “we will deliver” |\n| Answers have a clear point, reason and next step | 3/5 | “we will deliver” |\n| Answers address what was asked | 3/5 | “we will deliver” |\n| Explains and justifies own position | 3/5 | “we will deliver” |\n| Handles pushback without giving in or getting defensive | 3/5 | “we will deliver” |\n| Respectful, calm, trustworthy tone | 3/5 | “we will deliver” |\n| Moves the conversation toward the stated goal | 3/5 | “we will deliver” |\n| Grammatically correct | 3/5 | “we will deliver” |\n| Precise, varied word choice | 3/5 | “we will deliver” |\n| Sounds natural for the situation | 3/5 | “we will deliver” |\n\n| Text measurement (your lines only) | Value |\n|---|---|\n| Answers given | 2 |\n| Average words per answer | 19.5 |\n| Answers over 120 words | 0 |\n| Answers under 6 words | 0 |\n| Questions you asked | 0 |\n| Concrete details (dates, numbers, times) | 6 |\n| Hedging words per 100 words | 0.0 |\n| Typed filler words per 100 words | 0.0 |\n| Apologies | 0 |\n| Repeated 3-word phrases (%) | 0.0 |\n\n*Scores are a coaching rubric applied to your typed answers, not a measure of psychological confidence. There was no audio, so voice, pace and tone were not assessed.*\n\nSay **practice** to try again, or **schedule** to plan your practice.",
+  "text": "Working on it… this can take up to a minute.",
+  "card": false
+ },
+ {
+  "from": "lango",
+  "text": "## Coaching report (attempt 1)\nCommunication 3.0/5 · Language 3.0/5 · Overall 3.0/5\n\n**What you did well**\n- Clear apology\n\n**Where it weakened**\n- Vague date\n\n**Three highest-impact improvements**\n- Give one date\n- Name the cause once\n- Close with a next step\n\n**Questions you could have asked**\n- What would make this date work for you?\n\n**Exercises**\n- Say your opening in under 30 words\n\n**Goal:** Partly: no date agreed yet.\n\n| Rubric criterion | Score | Evidence |\n|---|---|---|\n| Ideas are easy to follow | 3/5 | (no exact quote) |\n| Answers have a clear point, reason and next step | 3/5 | (no exact quote) |\n| Answers address what was asked | 3/5 | (no exact quote) |\n| Explains and justifies own position | 3/5 | (no exact quote) |\n| Handles pushback without giving in or getting defensive | 3/5 | (no exact quote) |\n| Respectful, calm, trustworthy tone | 3/5 | (no exact quote) |\n| Moves the conversation toward the stated goal | 3/5 | (no exact quote) |\n| Grammatically correct | 3/5 | (no exact quote) |\n| Precise, varied word choice | 3/5 | (no exact quote) |\n| Sounds natural for the situation | 3/5 | (no exact quote) |\n\n| Text measurement (your lines only) | Value |\n|---|---|\n| Answers given | 2 |\n| Average words per answer | 19.5 |\n| Answers over 120 words | 0 |\n| Answers under 6 words | 0 |\n| Questions you asked | 0 |\n| Concrete details (dates, numbers, times) | 6 |\n| Hedging words per 100 words | 0.0 |\n| Typed filler words per 100 words | 0.0 |\n| Apologies | 0 |\n| Repeated 3-word phrases (%) | 0.0 |\n\n*Scores are a coaching rubric applied to your typed answers, not a measure of psychological confidence. There was no audio, so voice, pace and tone were not assessed.*\n\nSay **practice** to try again, or **schedule** to plan your practice.",
   "card": true
  },
  {
@@ -70,7 +84,7 @@
  },
  {
   "from": "lango",
-  "text": "**Proposed practice schedule** (not active until you confirm):\n- `R-F2C82001` · Sat 19 Dec, 10:00 (Europe/London) · Initial preparation: read your plan and refine your key points · proposed · delivery: not_sent\n- `R-A2B27809` · Sun 20 Dec, 10:00 (Europe/London) · Full practice session with Lango (say 'practice') · proposed · delivery: not_sent\n- `R-8A459A18` · Mon 21 Dec, 09:00 (Europe/London) · Final review: opening, three talking points, closing · proposed · delivery: not_sent\n- `R-E6864B79` · Mon 21 Dec, 09:45 (Europe/London) · Last look: the questions they are most likely to ask · proposed · delivery: not_sent\n\nSay **confirm reminders** or **cancel reminders**.",
+  "text": "**Proposed practice schedule** (not active until you confirm):\n- `R-C7E74F98` · Sat 19 Dec, 10:00 (Europe/London) · Initial preparation: read your plan and refine your key points · proposed · delivery: not sent\n- `R-B3C4835D` · Sun 20 Dec, 10:00 (Europe/London) · Full practice session with Lango (say 'practice') · proposed · delivery: not sent\n- `R-E8E0FDF8` · Mon 21 Dec, 09:00 (Europe/London) · Final review: opening, three talking points, closing · proposed · delivery: not sent\n- `R-F62C006D` · Mon 21 Dec, 09:45 (Europe/London) · Last look: the questions they are most likely to ask · proposed · delivery: not sent\n\nSay **confirm reminders** or **cancel reminders**.",
   "card": true
  },
  {
@@ -81,7 +95,7 @@
  },
  {
   "from": "lango",
-  "text": "Confirmed 4 reminder(s). While this agent is running, Lango will try to message you at those times. A reminder is marked delivered only when your chat acknowledges it; ASI:One display of messages an agent sends on its own is not verified yet. Say `reminders` to check.",
+  "text": "Confirmed 4 reminder(s).\n\n**Most reliable: add them to your own calendar** (opens a pre-filled event; nothing is added without you saving it):\n- Sat 19 Dec, 10:00: [Google Calendar](https://calendar.google.com/calendar/render?action=TEMPLATE&text=Lango+practice%3A+Negotiating+a+new+deadline+for+the+delayed+Atlas+project&details=Initial+preparation%3A+read+your+plan+and+refine+your+key+points%0A-+Cause%0A-+New+plan%0A-+What+you+get+this+week&dates=20261219T100000Z%2F20261219T101500Z) · [Outlook](https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=Lango+practice%3A+Negotiating+a+new+deadline+for+the+delayed+Atlas+project&body=Initial+preparation%3A+read+your+plan+and+refine+your+key+points%0A-+Cause%0A-+New+plan%0A-+What+you+get+this+week&startdt=2026-12-19T10%3A00%3A00Z&enddt=2026-12-19T10%3A15%3A00Z)\n- Sun 20 Dec, 10:00: [Google Calendar](https://calendar.google.com/calendar/render?action=TEMPLATE&text=Lango+practice%3A+Negotiating+a+new+deadline+for+the+delayed+Atlas+project&details=Full+practice+session+with+Lango+%28say+%27practice%27%29%0A-+Why+were+we+not+told+earlier%3F%0A-+What+if+it+slips+again%3F&dates=20261220T100000Z%2F20261220T101500Z) · [Outlook](https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=Lango+practice%3A+Negotiating+a+new+deadline+for+the+delayed+Atlas+project&body=Full+practice+session+with+Lango+%28say+%27practice%27%29%0A-+Why+were+we+not+told+earlier%3F%0A-+What+if+it+slips+again%3F&startdt=2026-12-20T10%3A00%3A00Z&enddt=2026-12-20T10%3A15%3A00Z)\n- Mon 21 Dec, 09:00: [Google Calendar](https://calendar.google.com/calendar/render?action=TEMPLATE&text=Lango+practice%3A+Negotiating+a+new+deadline+for+the+delayed+Atlas+project&details=Final+review%3A+opening%2C+three+talking+points%2C+closing%0A-+Cause%0A-+New+plan%0A-+What+you+get+this+week&dates=20261221T090000Z%2F20261221T091500Z) · [Outlook](https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=Lango+practice%3A+Negotiating+a+new+deadline+for+the+delayed+Atlas+project&body=Final+review%3A+opening%2C+three+talking+points%2C+closing%0A-+Cause%0A-+New+plan%0A-+What+you+get+this+week&startdt=2026-12-21T09%3A00%3A00Z&enddt=2026-12-21T09%3A15%3A00Z)\n- Mon 21 Dec, 09:45: [Google Calendar](https://calendar.google.com/calendar/render?action=TEMPLATE&text=Lango+practice%3A+Negotiating+a+new+deadline+for+the+delayed+Atlas+project&details=Last+look%3A+the+questions+they+are+most+likely+to+ask%0A-+Why+were+we+not+told+earlier%3F%0A-+What+if+it+slips+again%3F&dates=20261221T094500Z%2F20261221T100000Z) · [Outlook](https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=Lango+practice%3A+Negotiating+a+new+deadline+for+the+delayed+Atlas+project&body=Last+look%3A+the+questions+they+are+most+likely+to+ask%0A-+Why+were+we+not+told+earlier%3F%0A-+What+if+it+slips+again%3F&startdt=2026-12-21T09%3A45%3A00Z&enddt=2026-12-21T10%3A00%3A00Z)\n\nWhile this agent is running, it will also try to message you at those times, and any due reminder is shown the next time you write to me. Whether ASI:One displays messages an agent sends on its own has not been verified yet. Say `reminders` to check delivery status.",
   "card": false
  }
 ]

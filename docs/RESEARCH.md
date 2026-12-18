@@ -18,7 +18,18 @@
 - The Merry Shipmas 2026 hackpack: submission rules, required badges or tags, deadlines.
 - The current ASI:One model list and rate limits. The code uses `asi1`, which can be changed with `ASI1_MODEL`.
 - How ASI:One renders cards, and whether form field values arrive merged into `selection`.
-- Whether ASI:One shows messages that an agent sends on its own (reminders).
+- Whether ASI:One shows messages that an agent sends on its own (reminders). The SDK lets an agent send to any
+  address, and `ctx.send` reports the transport result. But whether an ASI:One user sees a message the agent starts
+  is not documented in any source reachable from the build container. The design therefore does not depend on it:
+  1. **Supported now:** each confirmed reminder comes with pre-filled Google Calendar and Outlook "add event"
+     links, so the user's own calendar does the reminding.
+  2. **Supported now:** due reminders are shown at the top of the agent's next reply.
+  3. **Best effort:** the agent also sends the reminder itself, marks it `send_attempted`, and marks it
+     `acknowledged` only when a `ChatAcknowledgement` for that message arrives from the same user.
+- Whether each ASI:One user reaches the agent from a distinct sender address. All per-user data is keyed by the
+  sender address, so this is the first thing to check in manual validation (see MANUAL_STEPS.md).
+- Whether attachments sent in ASI:One can be downloaded with the agent identity through
+  `uagents_core.storage.ExternalStorage`, as the SDK provides.
 - How ASI:One discovery ranks agents.
 
 ## P1 / P2: researched only, not implemented

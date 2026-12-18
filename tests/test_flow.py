@@ -69,16 +69,19 @@ def test_full_primary_scenario(svc, llm):
     assert len(rems) == 4 and {x["status"] for x in rems} == {"proposed"}
     assert all(x["mission_id"] == m["id"] and x["timezone"] == "Europe/London" for x in rems)
     assert svc.store.due_reminders("2030-01-01T00:00+00:00") == []  # proposed are never sent
-    svc.handle(user, "", {"action": "confirm_reminders"})
+    out = texts(svc.handle(user, "", {"action": "confirm_reminders"}))
+    assert "Confirmed 4 reminder(s)" in out and "calendar.google.com" in out and "outlook.live.com" in out
+    assert "has not been verified" in out
     assert len(svc.store.due_reminders("2030-01-01T00:00+00:00")) == 4
-    assert "delivered only when your chat acknowledges" in texts(svc.handle(user, "confirm reminders"))
+    assert "no proposed schedule" in texts(svc.handle(user, "confirm reminders"))
 
     # edit + cancel one
     rid = rems[0]["id"]
     assert "Moved" in texts(svc.handle(user, f"move reminder {rid} 2026-12-20 11:00"))
     assert "cancelled" in texts(svc.handle(user, f"cancel reminder {rid}")).lower()
     assert next(x for x in svc.store.reminders(user) if x["id"] == rid)["status"] == "cancelled"
-    assert "delivery: not_sent" in texts(svc.handle(user, "reminders"))
+    out = texts(svc.handle(user, "reminders"))
+    assert "delivery: not sent" in out and "+00:00" not in out  # local time, not raw UTC
 
     # 8. compare a real transcript
     real = "compare\nMe: Thanks Sarah, the new date is 15 January.\nSarah: Why now? What does it cost us?\n" \
